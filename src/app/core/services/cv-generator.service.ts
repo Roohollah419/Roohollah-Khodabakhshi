@@ -53,13 +53,13 @@ export class CvGeneratorService {
     doc.setFontSize(14);
     doc.setFont('helvetica', 'normal');
     doc.setTextColor(...this.DARK_TEXT);
-    doc.text('Full-Stack Developer', pageWidth / 2, yPosition, { align: 'center' });
+    doc.text('Senior Software Engineer', pageWidth / 2, yPosition, { align: 'center' });
     yPosition += 8;
 
     // Contact line
     doc.setFontSize(9);
     doc.setTextColor(...this.GRAY_TEXT);
-    doc.text('Vienna, Austria  |  linkedin.com/in/roohollah-khodabakhshi  |  github.com/roohollah419', pageWidth / 2, yPosition, { align: 'center' });
+    doc.text('Iran  |  Remote (CET)  |  linkedin.com/in/roohollah-khodabakhshi  |  github.com/roohollah419', pageWidth / 2, yPosition, { align: 'center' });
     yPosition += 12;
 
     // Header divider

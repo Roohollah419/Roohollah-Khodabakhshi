@@ -14,10 +14,10 @@ export class AboutMeService {
    */
   fetchAboutMeContent(): AboutMeContent {
     return {
-      heading: 'SENIOR .NET DEVELOPER & FULL STACK DEVELOPER',
-      introduction: `I'm Roohollah Khodabakhshi, a Senior .NET Developer and Full Stack Developer from Iran with over 10 years of professional experience in software development. As an experienced developer, I specialize in building enterprise-grade applications using C#, ASP.NET Core, Angular, and modern web technologies. My expertise spans the entire development lifecycle, from architecture design to deployment, utilizing Agile Scrum methodology. I excel in creating scalable, high-performance solutions with responsive web designs, RESTful APIs, and microservices architecture. My strong communication skills and passion for continuous learning enable me to deliver exceptional results for clients worldwide.`,
+      heading: 'SENIOR SOFTWARE ENGINEER',
+      introduction: `I'm Roohollah Khodabakhshi, a software engineer with 12 years of experience, the last 5+ on Dormy, a student-housing management platform used by housing operators in Germany and Austria. I take features from a customer request to production: requirements analysis, design, implementation, tests, code review, database deployment and customer documentation. There I have designed and delivered online payment processing with SEPA and DTAZV exports, GDPR data archiving and retention, appointment scheduling with calendar invites, data migrations across many client databases, and the move of legacy WebForms pages to Angular. Earlier I led a back-end team (NestJS, PostgreSQL, RabbitMQ, microservices), mentored junior engineers and built .NET Core APIs for mobile apps, and before that worked on healthcare software (HIS, DICOM). I work remotely in CET hours with German and Austrian teams in English, and use AI coding tools daily. Stack: C#, .NET Framework 4.8 / .NET Core, ASP.NET MVC & Web API, NHibernate, EF Core, SQL Server, Angular, TypeScript, NestJS, Azure DevOps, Git.`,
       imageUrl: 'assets/image/myImage.jpg',
-      imageAlt: 'Roohollah Khodabakhshi - Senior .NET Developer and Full Stack Developer from Iran with 10+ years experience'
+      imageAlt: 'Roohollah Khodabakhshi - Senior Software Engineer (C#/.NET, Angular, SQL Server) from Iran with 12 years of experience'
     };
   }
 
@@ -32,9 +32,9 @@ export class AboutMeService {
         items: [
           {
             icon: 'bi-laptop-fill',
-            value: '10+',
+            value: 12,
             label: 'Years Experience',
-            ariaLabel: 'Senior Developer with over 10 years of professional experience in .NET and Full Stack development'
+            ariaLabel: 'Senior Software Engineer with 12 years of professional experience in .NET and Full Stack development'
           },
           {
             icon: 'bi-trophy-fill',

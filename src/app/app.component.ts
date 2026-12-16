@@ -20,7 +20,7 @@ export class AppComponent implements OnInit, OnDestroy {
   private routerSubscription?: Subscription;
   private seoSubscription?: Subscription;
 
-  private readonly baseKeywords = '.NET Developer, Full Stack Developer, Developer from Iran, Senior Developer, 10 years experience';
+  private readonly baseKeywords = '.NET Developer, Full Stack Developer, Developer from Iran, Senior Developer, 12 years experience';
 
   ngOnInit(): void {
     // Setup SEO meta tag updates on route changes

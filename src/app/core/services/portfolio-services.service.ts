@@ -16,7 +16,7 @@ export class PortfolioServicesService {
   fetchServicesContent(): ServicesContent {
     return {
       heading: 'PROFESSIONAL DEVELOPMENT SERVICES',
-      subheading: 'Expert .NET Developer and Full Stack Developer services - From backend APIs to frontend applications, delivered by a developer with 10+ years of experience'
+      subheading: 'Expert .NET Developer and Full Stack Developer services - From backend APIs to frontend applications, delivered by a developer with 12 years of experience'
     };
   }
 

@@ -19,14 +19,14 @@ export class SeoService {
   private readonly document = inject(DOCUMENT);
 
   private readonly baseTitle = 'Roohollah Khodabakhshi';
-  private readonly baseKeywords = '.NET Developer, Full Stack Developer, Developer from Iran, Senior Developer, 10 years experience';
+  private readonly baseKeywords = '.NET Developer, Full Stack Developer, Developer from Iran, Senior Developer, 12 years experience';
   private readonly baseUrl = 'https://roohollah419.github.io/Roohollah-Khodabakhshi';
 
   /**
    * Update all SEO meta tags for the current page
    */
   updateSeoTags(config: SeoConfig): void {
-    const fullTitle = `${config.title} | ${this.baseTitle} - Senior .NET Developer`;
+    const fullTitle = `${config.title} | ${this.baseTitle} - Senior Software Engineer`;
     const keywords = config.keywords
       ? `${config.keywords}, ${this.baseKeywords}`
       : this.baseKeywords;
@@ -83,13 +83,13 @@ export class SeoService {
   readonly routeConfigs: Record<string, SeoConfig> = {
     '': {
       title: 'About Me',
-      description: 'Meet Roohollah Khodabakhshi, a Senior .NET Developer and Full Stack Developer from Iran with over 10 years of professional experience. Expert in C#, ASP.NET Core, Angular, and enterprise software development.',
+      description: 'Meet Roohollah Khodabakhshi, a Senior Software Engineer (.NET and Full Stack) from Iran with 12 years of professional experience. Expert in C#, ASP.NET Core, Angular, and enterprise software development.',
       keywords: 'About Developer, .NET Developer Iran, Full Stack Developer Portfolio, Senior Software Engineer',
       canonicalUrl: '/'
     },
     'skills': {
       title: 'Technical Skills',
-      description: 'Explore the technical skills of Roohollah Khodabakhshi - Expert .NET Developer proficient in C#, ASP.NET Core, Angular, SQL Server, Azure, and modern development technologies with 10+ years experience.',
+      description: 'Explore the technical skills of Roohollah Khodabakhshi - Expert .NET Developer proficient in C#, .NET, ASP.NET MVC & Web API, NHibernate, EF Core, SQL Server, Angular and TypeScript with 12 years of experience.',
       keywords: 'Developer Skills, .NET Skills, C# Expert, Angular Developer, ASP.NET Core, SQL Server, Full Stack Skills',
       canonicalUrl: '/skills'
     },
@@ -101,7 +101,7 @@ export class SeoService {
     },
     'works': {
       title: 'Portfolio & Projects',
-      description: 'View the portfolio and projects of Roohollah Khodabakhshi - Real-world .NET applications, Full Stack projects, and enterprise solutions developed over 10+ years of professional experience.',
+      description: 'View the portfolio and projects of Roohollah Khodabakhshi - Real-world .NET applications, Full Stack projects, and enterprise solutions developed 12 years of professional experience.',
       keywords: 'Developer Portfolio, .NET Projects, Full Stack Projects, Software Projects, Enterprise Applications',
       canonicalUrl: '/works'
     },
@@ -113,13 +113,13 @@ export class SeoService {
     },
     'contact': {
       title: 'Contact Me',
-      description: 'Get in touch with Roohollah Khodabakhshi - Senior .NET Developer and Full Stack Developer from Iran. Available for freelance projects, consulting, and full-time opportunities worldwide.',
+      description: 'Get in touch with Roohollah Khodabakhshi - Senior Software Engineer (.NET and Full Stack) from Iran. Available for freelance projects, consulting, and full-time opportunities worldwide.',
       keywords: 'Contact Developer, Hire .NET Developer, Hire Full Stack Developer, Developer Iran Contact',
       canonicalUrl: '/contact'
     },
     'education': {
       title: 'Education & Certifications',
-      description: 'Educational background and certifications of Roohollah Khodabakhshi - Computer Science degree and professional certifications supporting 10+ years as a .NET Developer and Full Stack Developer.',
+      description: 'Educational background and certifications of Roohollah Khodabakhshi - Computer Science degree and professional certifications supporting 12 years as a .NET Developer and Full Stack Developer.',
       keywords: 'Developer Education, .NET Certifications, Computer Science, Professional Certifications',
       canonicalUrl: '/education'
     },

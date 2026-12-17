@@ -1,140 +1,92 @@
 import { Injectable, inject } from '@angular/core';
-import { Meta, Title } from '@angular/platform-browser';
 import { DOCUMENT } from '@angular/common';
+import { Meta } from '@angular/platform-browser';
+import { ActivatedRoute, ActivatedRouteSnapshot, NavigationEnd, Router } from '@angular/router';
+import { filter } from 'rxjs';
 
-export interface SeoConfig {
-  title: string;
+/** SEO metadata a route can declare under `data.seo` in `app.routes.ts` */
+export interface RouteSeoData {
   description: string;
   keywords?: string;
-  canonicalUrl?: string;
-  ogImage?: string;
 }
 
+/**
+ * Keeps the document's SEO tags (description, keywords, Open Graph, Twitter,
+ * canonical URL) in sync with the active route. The page `<title>` itself is
+ * set by the router from each route's `title`.
+ */
 @Injectable({
   providedIn: 'root'
 })
 export class SeoService {
   private readonly meta = inject(Meta);
-  private readonly titleService = inject(Title);
+  private readonly router = inject(Router);
+  private readonly activatedRoute = inject(ActivatedRoute);
   private readonly document = inject(DOCUMENT);
 
-  private readonly baseTitle = 'Roohollah Khodabakhshi';
   private readonly baseKeywords = '.NET Developer, Full Stack Developer, Developer from Iran, Senior Developer, 12 years experience';
   private readonly baseUrl = 'https://roohollah419.github.io/Roohollah-Khodabakhshi';
 
+  private initialized = false;
+
   /**
-   * Update all SEO meta tags for the current page
+   * Start updating SEO tags on every completed navigation.
+   * The subscription lives as long as the application, like this service.
    */
-  updateSeoTags(config: SeoConfig): void {
-    const fullTitle = `${config.title} | ${this.baseTitle} - Senior Software Engineer`;
-    const keywords = config.keywords
-      ? `${config.keywords}, ${this.baseKeywords}`
-      : this.baseKeywords;
-
-    // Update title
-    this.titleService.setTitle(fullTitle);
-
-    // Update meta tags
-    this.meta.updateTag({ name: 'title', content: fullTitle });
-    this.meta.updateTag({ name: 'description', content: config.description });
-    this.meta.updateTag({ name: 'keywords', content: keywords });
-
-    // Update Open Graph tags
-    this.meta.updateTag({ property: 'og:title', content: fullTitle });
-    this.meta.updateTag({ property: 'og:description', content: config.description });
-    if (config.ogImage) {
-      this.meta.updateTag({ property: 'og:image', content: config.ogImage });
+  initialize(): void {
+    if (this.initialized) {
+      return;
     }
-    if (config.canonicalUrl) {
-      this.meta.updateTag({ property: 'og:url', content: `${this.baseUrl}${config.canonicalUrl}` });
-    }
+    this.initialized = true;
 
-    // Update Twitter tags
-    this.meta.updateTag({ name: 'twitter:title', content: fullTitle });
-    this.meta.updateTag({ name: 'twitter:description', content: config.description });
-    if (config.ogImage) {
-      this.meta.updateTag({ name: 'twitter:image', content: config.ogImage });
-    }
-
-    // Update canonical URL
-    this.updateCanonicalUrl(config.canonicalUrl || '/');
+    this.router.events
+      .pipe(filter((event): event is NavigationEnd => event instanceof NavigationEnd))
+      .subscribe(event => this.updateTags(this.deepestRoute(), event.urlAfterRedirects));
   }
 
-  /**
-   * Update or create canonical URL link element
-   */
-  private updateCanonicalUrl(url: string): void {
-    const fullUrl = `${this.baseUrl}${url}`;
-    let link: HTMLLinkElement | null = this.document.querySelector('link[rel="canonical"]');
+  private deepestRoute(): ActivatedRouteSnapshot {
+    let route = this.activatedRoute.snapshot;
+    while (route.firstChild) {
+      route = route.firstChild;
+    }
+    return route;
+  }
 
-    if (link) {
-      link.setAttribute('href', fullUrl);
-    } else {
+  private updateTags(route: ActivatedRouteSnapshot, url: string): void {
+    const path = url.split(/[?#]/)[0];
+    const pageUrl = `${this.baseUrl}${path}`;
+
+    this.updateCanonicalUrl(pageUrl);
+    this.meta.updateTag({ property: 'og:url', content: pageUrl });
+    this.meta.updateTag({ name: 'twitter:url', content: pageUrl });
+
+    if (route.title) {
+      this.meta.updateTag({ name: 'title', content: route.title });
+      this.meta.updateTag({ property: 'og:title', content: route.title });
+      this.meta.updateTag({ name: 'twitter:title', content: route.title });
+    }
+
+    const seo = route.data['seo'] as RouteSeoData | undefined;
+    if (!seo) {
+      return;
+    }
+
+    const keywords = seo.keywords ? `${seo.keywords}, ${this.baseKeywords}` : this.baseKeywords;
+
+    this.meta.updateTag({ name: 'description', content: seo.description });
+    this.meta.updateTag({ name: 'keywords', content: keywords });
+    this.meta.updateTag({ property: 'og:description', content: seo.description });
+    this.meta.updateTag({ name: 'twitter:description', content: seo.description });
+  }
+
+  private updateCanonicalUrl(url: string): void {
+    let link = this.document.querySelector<HTMLLinkElement>('link[rel="canonical"]');
+
+    if (!link) {
       link = this.document.createElement('link');
       link.setAttribute('rel', 'canonical');
-      link.setAttribute('href', fullUrl);
       this.document.head.appendChild(link);
     }
-  }
-
-  /**
-   * Predefined SEO configurations for each route
-   */
-  readonly routeConfigs: Record<string, SeoConfig> = {
-    '': {
-      title: 'About Me',
-      description: 'Meet Roohollah Khodabakhshi, a Senior Software Engineer (.NET and Full Stack) from Iran with 12 years of professional experience. Expert in C#, ASP.NET Core, Angular, and enterprise software development.',
-      keywords: 'About Developer, .NET Developer Iran, Full Stack Developer Portfolio, Senior Software Engineer',
-      canonicalUrl: '/'
-    },
-    'skills': {
-      title: 'Technical Skills',
-      description: 'Explore the technical skills of Roohollah Khodabakhshi - Expert .NET Developer proficient in C#, .NET, ASP.NET MVC & Web API, NHibernate, EF Core, SQL Server, Angular and TypeScript with 12 years of experience.',
-      keywords: 'Developer Skills, .NET Skills, C# Expert, Angular Developer, ASP.NET Core, SQL Server, Full Stack Skills',
-      canonicalUrl: '/skills'
-    },
-    'services': {
-      title: 'Development Services',
-      description: 'Professional software development services by Roohollah Khodabakhshi - .NET Development, Full Stack Development, Web Applications, API Development, and consulting services from an experienced developer.',
-      keywords: 'Software Development Services, .NET Consulting, Full Stack Services, Web Development Iran, Hire Developer',
-      canonicalUrl: '/services'
-    },
-    'works': {
-      title: 'Portfolio & Projects',
-      description: 'View the portfolio and projects of Roohollah Khodabakhshi - Real-world .NET applications, Full Stack projects, and enterprise solutions developed 12 years of professional experience.',
-      keywords: 'Developer Portfolio, .NET Projects, Full Stack Projects, Software Projects, Enterprise Applications',
-      canonicalUrl: '/works'
-    },
-    'testimonials': {
-      title: 'Client Testimonials',
-      description: 'Read testimonials and reviews from clients who have worked with Roohollah Khodabakhshi - Trusted .NET Developer and Full Stack Developer from Iran with proven track record.',
-      keywords: 'Developer Reviews, Client Testimonials, .NET Developer Reviews, Trusted Developer Iran',
-      canonicalUrl: '/testimonials'
-    },
-    'contact': {
-      title: 'Contact Me',
-      description: 'Get in touch with Roohollah Khodabakhshi - Senior Software Engineer (.NET and Full Stack) from Iran. Available for freelance projects, consulting, and full-time opportunities worldwide.',
-      keywords: 'Contact Developer, Hire .NET Developer, Hire Full Stack Developer, Developer Iran Contact',
-      canonicalUrl: '/contact'
-    },
-    'education': {
-      title: 'Education & Certifications',
-      description: 'Educational background and certifications of Roohollah Khodabakhshi - Computer Science degree and professional certifications supporting 12 years as a .NET Developer and Full Stack Developer.',
-      keywords: 'Developer Education, .NET Certifications, Computer Science, Professional Certifications',
-      canonicalUrl: '/education'
-    },
-    'language': {
-      title: 'Languages',
-      description: 'Language proficiencies of Roohollah Khodabakhshi - Multilingual .NET Developer and Full Stack Developer from Iran, enabling effective communication with international clients.',
-      keywords: 'Developer Languages, Multilingual Developer, International Developer Iran',
-      canonicalUrl: '/language'
-    }
-  };
-
-  /**
-   * Get SEO config for a specific route
-   */
-  getConfigForRoute(route: string): SeoConfig | undefined {
-    return this.routeConfigs[route];
+    link.setAttribute('href', url);
   }
 }

@@ -107,7 +107,7 @@ cp src/environments/environment.development.example.ts src/environments/environm
    - **Label**: "Portfolio Contact Form" (or any name)
    - **reCAPTCHA type**: Select "reCAPTCHA v3"
    - **Domains**: Add your domains:
-     - `roohollah-khodabakhshi.github.io` (for production)
+     - `roohollah419.github.io` (for production)
      - `localhost` (for development)
    - Accept terms and submit
 
@@ -125,6 +125,8 @@ cp src/environments/environment.development.example.ts src/environments/environm
    <script src="https://www.google.com/recaptcha/api.js?render=YOUR_ACTUAL_SITE_KEY"></script>
    ```
 
+`environment.ts` is used by production builds (`npm run build`, `npm run publish`). Development builds (`npm start`, `npm run watch`) swap in `environment.development.ts`.
+
 ### Environment File Structure
 
 After configuration, your environment files should look like this:
@@ -139,7 +141,8 @@ export const environment = {
   },
   recaptcha: {
     siteKey: '6LeIxAcTAAAAAJcZVRqyHh71UMIEGNQ_MXjiZKhI'  // Your actual Site Key
-  }
+  },
+  luckyNumberPassword: '0000'         // 4-digit password for the /419 route
 };
 ```
 
@@ -249,10 +252,10 @@ Run unit tests:
 ng test
 ```
 
-Run end-to-end tests:
+Run them once, headless:
 
 ```bash
-ng e2e
+npx ng test --watch=false --browsers=ChromeHeadless
 ```
 
 ## Code Scaffolding

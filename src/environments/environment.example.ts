@@ -13,5 +13,7 @@ export const environment = {
     // Get this from https://www.google.com/recaptcha/admin
     // Use reCAPTCHA v3 and add your domain: your-cv.github.io
     siteKey: 'YOUR_RECAPTCHA_SITE_KEY'   // Example: '6LeIxAcTAAAAAJcZVRqyHh71UMIEGNQ_MXjiZKhI'
-  }
+  },
+  // 4-digit password for the protected /419 route
+  luckyNumberPassword: '0000'
 };

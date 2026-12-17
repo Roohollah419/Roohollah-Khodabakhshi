@@ -1,6 +1,8 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideNoopAnimations } from '@angular/platform-browser/animations';
+import { provideRouter } from '@angular/router';
 
-import { WorksComponent } from './works.component';
+import WorksComponent from './works.component';
 
 describe('WorksComponent', () => {
   let component: WorksComponent;
@@ -8,7 +10,8 @@ describe('WorksComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [WorksComponent]
+      imports: [WorksComponent],
+      providers: [provideRouter([]), provideNoopAnimations()]
     })
     .compileComponents();
     

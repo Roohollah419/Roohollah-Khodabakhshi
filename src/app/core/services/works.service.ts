@@ -2,12 +2,71 @@ import { Injectable } from '@angular/core';
 import { OwlOptions } from 'ngx-owl-carousel-o';
 import { Technology, TechnologyCategory, WorkExperience, WorksContent } from '../models/works.models';
 
+/** Lookup of every technology that can be attached to a work experience */
+const TECHNOLOGY_MAP = new Map<string, Technology>([
+  // Backend Technologies
+  ['C#', { name: 'C#', category: TechnologyCategory.BACKEND, color: '#ff6b6b', icon: 'bi-code-slash' }],
+  ['ASP.NET', { name: 'ASP.NET', category: TechnologyCategory.BACKEND, color: '#ff6b6b', icon: 'bi-server' }],
+  ['ASP.NET Core', { name: 'ASP.NET Core', category: TechnologyCategory.BACKEND, color: '#ff6b6b', icon: 'bi-server' }],
+  ['ASP.NET MVC', { name: 'ASP.NET MVC', category: TechnologyCategory.BACKEND, color: '#ff6b6b', icon: 'bi-server' }],
+  ['ASP.NET Web API', { name: 'ASP.NET Web API', category: TechnologyCategory.BACKEND, color: '#ff6b6b', icon: 'bi-cloud' }],
+  ['Node.js', { name: 'Node.js', category: TechnologyCategory.BACKEND, color: '#ff6b6b', icon: 'bi-terminal' }],
+  ['NestJS', { name: 'NestJS', category: TechnologyCategory.BACKEND, color: '#ff6b6b', icon: 'bi-hexagon' }],
+  ['RESTful API', { name: 'RESTful API', category: TechnologyCategory.BACKEND, color: '#ff6b6b', icon: 'bi-arrows-angle-expand' }],
+  ['.NET', { name: '.NET', category: TechnologyCategory.BACKEND, color: '#ff6b6b', icon: 'bi-code-slash' }],
+  ['.NET Core', { name: '.NET Core', category: TechnologyCategory.BACKEND, color: '#ff6b6b', icon: 'bi-code-slash' }],
+  ['.NET Framework', { name: '.NET Framework', category: TechnologyCategory.BACKEND, color: '#ff6b6b', icon: 'bi-code-slash' }],
+  ['WCF', { name: 'WCF', category: TechnologyCategory.BACKEND, color: '#ff6b6b', icon: 'bi-diagram-3' }],
+  ['WPF', { name: 'WPF', category: TechnologyCategory.BACKEND, color: '#ff6b6b', icon: 'bi-window' }],
+  ['WinForms', { name: 'WinForms', category: TechnologyCategory.BACKEND, color: '#ff6b6b', icon: 'bi-window' }],
+  ['Windows Services', { name: 'Windows Services', category: TechnologyCategory.BACKEND, color: '#ff6b6b', icon: 'bi-gear' }],
+  ['Quartz.NET', { name: 'Quartz.NET', category: TechnologyCategory.BACKEND, color: '#ff6b6b', icon: 'bi-clock-history' }],
+  ['Microservices', { name: 'Microservices', category: TechnologyCategory.BACKEND, color: '#ff6b6b', icon: 'bi-grid-3x3-gap' }],
+  ['DICOM', { name: 'DICOM', category: TechnologyCategory.BACKEND, color: '#ff6b6b', icon: 'bi-heart-pulse' }],
+  ['PrestaShop', { name: 'PrestaShop', category: TechnologyCategory.BACKEND, color: '#ff6b6b', icon: 'bi-cart' }],
+
+  // Frontend Technologies
+  ['Angular', { name: 'Angular', category: TechnologyCategory.FRONTEND, color: '#4dabf7', icon: 'bi-triangle-fill' }],
+  ['Angularjs', { name: 'AngularJS', category: TechnologyCategory.FRONTEND, color: '#4dabf7', icon: 'bi-triangle' }],
+  ['TypeScript', { name: 'TypeScript', category: TechnologyCategory.FRONTEND, color: '#4dabf7', icon: 'bi-code-square' }],
+  ['jQuery', { name: 'jQuery', category: TechnologyCategory.FRONTEND, color: '#4dabf7', icon: 'bi-code' }],
+  ['Ajax', { name: 'Ajax', category: TechnologyCategory.FRONTEND, color: '#4dabf7', icon: 'bi-arrow-repeat' }],
+  ['HTML', { name: 'HTML', category: TechnologyCategory.FRONTEND, color: '#4dabf7', icon: 'bi-file-code' }],
+  ['CSS', { name: 'CSS', category: TechnologyCategory.FRONTEND, color: '#4dabf7', icon: 'bi-file-code-fill' }],
+  ['HTML5', { name: 'HTML5', category: TechnologyCategory.FRONTEND, color: '#4dabf7', icon: 'bi-file-code' }],
+  ['CSS3', { name: 'CSS3', category: TechnologyCategory.FRONTEND, color: '#4dabf7', icon: 'bi-file-code-fill' }],
+  ['Bootstrap', { name: 'Bootstrap', category: TechnologyCategory.FRONTEND, color: '#4dabf7', icon: 'bi-bootstrap' }],
+  ['JSON', { name: 'JSON', category: TechnologyCategory.FRONTEND, color: '#4dabf7', icon: 'bi-braces' }],
+  ['XML', { name: 'XML', category: TechnologyCategory.FRONTEND, color: '#4dabf7', icon: 'bi-filetype-xml' }],
+
+  // Database & Framework Technologies
+  ['SQL Server', { name: 'SQL Server', category: TechnologyCategory.DATABASE, color: '#51cf66', icon: 'bi-database-fill' }],
+  ['T-SQL', { name: 'T-SQL', category: TechnologyCategory.DATABASE, color: '#51cf66', icon: 'bi-filetype-sql' }],
+  ['PostgreSQL', { name: 'PostgreSQL', category: TechnologyCategory.DATABASE, color: '#51cf66', icon: 'bi-database' }],
+  ['MongoDB', { name: 'MongoDB', category: TechnologyCategory.DATABASE, color: '#51cf66', icon: 'bi-database' }],
+  ['Redis', { name: 'Redis', category: TechnologyCategory.DATABASE, color: '#51cf66', icon: 'bi-lightning-charge' }],
+  ['Entity Framework', { name: 'Entity Framework', category: TechnologyCategory.FRAMEWORK, color: '#51cf66', icon: 'bi-diagram-2' }],
+  ['EF Core', { name: 'EF Core', category: TechnologyCategory.FRAMEWORK, color: '#51cf66', icon: 'bi-diagram-2-fill' }],
+  ['NHibernate', { name: 'NHibernate', category: TechnologyCategory.FRAMEWORK, color: '#51cf66', icon: 'bi-diagram-2' }],
+  ['Dapper', { name: 'Dapper', category: TechnologyCategory.FRAMEWORK, color: '#51cf66', icon: 'bi-diagram-2' }],
+  ['TypeORM', { name: 'TypeORM', category: TechnologyCategory.FRAMEWORK, color: '#51cf66', icon: 'bi-diagram-2' }],
+  ['Jest', { name: 'Jest', category: TechnologyCategory.FRAMEWORK, color: '#51cf66', icon: 'bi-check2-square' }],
+  ['xUnit', { name: 'xUnit', category: TechnologyCategory.FRAMEWORK, color: '#51cf66', icon: 'bi-check2-square' }],
+
+  // DevOps & Tools
+  ['RabbitMQ', { name: 'RabbitMQ', category: TechnologyCategory.DEVOPS, color: '#a78bfa', icon: 'bi-box' }],
+  ['Azure DevOps', { name: 'Azure DevOps', category: TechnologyCategory.DEVOPS, color: '#a78bfa', icon: 'bi-infinity' }],
+  ['CI/CD', { name: 'CI/CD', category: TechnologyCategory.DEVOPS, color: '#a78bfa', icon: 'bi-arrow-repeat' }],
+
+  // Methodologies
+  ['Agile', { name: 'Agile', category: TechnologyCategory.METHODOLOGY, color: '#ffd43b', icon: 'bi-arrow-repeat' }],
+  ['Scrum', { name: 'Scrum', category: TechnologyCategory.METHODOLOGY, color: '#ffd43b', icon: 'bi-people' }]
+]);
+
 @Injectable({
   providedIn: 'root'
 })
 export class WorksService {
-
-  constructor() { }
 
   /**
    * Fetches Works content data (heading and subheading)
@@ -211,66 +270,6 @@ export class WorksService {
    * @returns Array of Technology objects with category, color, and icon
    */
   private extractTechnologies(techNames: string[]): Technology[] {
-    const TECHNOLOGY_MAP = new Map<string, Technology>([
-      // Backend Technologies
-      ['C#', { name: 'C#', category: TechnologyCategory.BACKEND, color: '#ff6b6b', icon: 'bi-code-slash' }],
-      ['ASP.NET', { name: 'ASP.NET', category: TechnologyCategory.BACKEND, color: '#ff6b6b', icon: 'bi-server' }],
-      ['ASP.NET Core', { name: 'ASP.NET Core', category: TechnologyCategory.BACKEND, color: '#ff6b6b', icon: 'bi-server' }],
-      ['ASP.NET MVC', { name: 'ASP.NET MVC', category: TechnologyCategory.BACKEND, color: '#ff6b6b', icon: 'bi-server' }],
-      ['ASP.NET Web API', { name: 'ASP.NET Web API', category: TechnologyCategory.BACKEND, color: '#ff6b6b', icon: 'bi-cloud' }],
-      ['Node.js', { name: 'Node.js', category: TechnologyCategory.BACKEND, color: '#ff6b6b', icon: 'bi-terminal' }],
-      ['NestJS', { name: 'NestJS', category: TechnologyCategory.BACKEND, color: '#ff6b6b', icon: 'bi-hexagon' }],
-      ['RESTful API', { name: 'RESTful API', category: TechnologyCategory.BACKEND, color: '#ff6b6b', icon: 'bi-arrows-angle-expand' }],
-      ['.NET', { name: '.NET', category: TechnologyCategory.BACKEND, color: '#ff6b6b', icon: 'bi-code-slash' }],
-      ['.NET Core', { name: '.NET Core', category: TechnologyCategory.BACKEND, color: '#ff6b6b', icon: 'bi-code-slash' }],
-      ['.NET Framework', { name: '.NET Framework', category: TechnologyCategory.BACKEND, color: '#ff6b6b', icon: 'bi-code-slash' }],
-      ['WCF', { name: 'WCF', category: TechnologyCategory.BACKEND, color: '#ff6b6b', icon: 'bi-diagram-3' }],
-      ['WPF', { name: 'WPF', category: TechnologyCategory.BACKEND, color: '#ff6b6b', icon: 'bi-window' }],
-      ['WinForms', { name: 'WinForms', category: TechnologyCategory.BACKEND, color: '#ff6b6b', icon: 'bi-window' }],
-      ['Windows Services', { name: 'Windows Services', category: TechnologyCategory.BACKEND, color: '#ff6b6b', icon: 'bi-gear' }],
-      ['Quartz.NET', { name: 'Quartz.NET', category: TechnologyCategory.BACKEND, color: '#ff6b6b', icon: 'bi-clock-history' }],
-      ['Microservices', { name: 'Microservices', category: TechnologyCategory.BACKEND, color: '#ff6b6b', icon: 'bi-grid-3x3-gap' }],
-      ['DICOM', { name: 'DICOM', category: TechnologyCategory.BACKEND, color: '#ff6b6b', icon: 'bi-heart-pulse' }],
-      ['PrestaShop', { name: 'PrestaShop', category: TechnologyCategory.BACKEND, color: '#ff6b6b', icon: 'bi-cart' }],
-
-      // Frontend Technologies
-      ['Angular', { name: 'Angular', category: TechnologyCategory.FRONTEND, color: '#4dabf7', icon: 'bi-triangle-fill' }],
-      ['Angularjs', { name: 'AngularJS', category: TechnologyCategory.FRONTEND, color: '#4dabf7', icon: 'bi-triangle' }],
-      ['TypeScript', { name: 'TypeScript', category: TechnologyCategory.FRONTEND, color: '#4dabf7', icon: 'bi-code-square' }],
-      ['jQuery', { name: 'jQuery', category: TechnologyCategory.FRONTEND, color: '#4dabf7', icon: 'bi-code' }],
-      ['Ajax', { name: 'Ajax', category: TechnologyCategory.FRONTEND, color: '#4dabf7', icon: 'bi-arrow-repeat' }],
-      ['HTML', { name: 'HTML', category: TechnologyCategory.FRONTEND, color: '#4dabf7', icon: 'bi-file-code' }],
-      ['CSS', { name: 'CSS', category: TechnologyCategory.FRONTEND, color: '#4dabf7', icon: 'bi-file-code-fill' }],
-      ['HTML5', { name: 'HTML5', category: TechnologyCategory.FRONTEND, color: '#4dabf7', icon: 'bi-file-code' }],
-      ['CSS3', { name: 'CSS3', category: TechnologyCategory.FRONTEND, color: '#4dabf7', icon: 'bi-file-code-fill' }],
-      ['Bootstrap', { name: 'Bootstrap', category: TechnologyCategory.FRONTEND, color: '#4dabf7', icon: 'bi-bootstrap' }],
-      ['JSON', { name: 'JSON', category: TechnologyCategory.FRONTEND, color: '#4dabf7', icon: 'bi-braces' }],
-      ['XML', { name: 'XML', category: TechnologyCategory.FRONTEND, color: '#4dabf7', icon: 'bi-filetype-xml' }],
-
-      // Database & Framework Technologies
-      ['SQL Server', { name: 'SQL Server', category: TechnologyCategory.DATABASE, color: '#51cf66', icon: 'bi-database-fill' }],
-      ['T-SQL', { name: 'T-SQL', category: TechnologyCategory.DATABASE, color: '#51cf66', icon: 'bi-filetype-sql' }],
-      ['PostgreSQL', { name: 'PostgreSQL', category: TechnologyCategory.DATABASE, color: '#51cf66', icon: 'bi-database' }],
-      ['MongoDB', { name: 'MongoDB', category: TechnologyCategory.DATABASE, color: '#51cf66', icon: 'bi-database' }],
-      ['Redis', { name: 'Redis', category: TechnologyCategory.DATABASE, color: '#51cf66', icon: 'bi-lightning-charge' }],
-      ['Entity Framework', { name: 'Entity Framework', category: TechnologyCategory.FRAMEWORK, color: '#51cf66', icon: 'bi-diagram-2' }],
-      ['EF Core', { name: 'EF Core', category: TechnologyCategory.FRAMEWORK, color: '#51cf66', icon: 'bi-diagram-2-fill' }],
-      ['NHibernate', { name: 'NHibernate', category: TechnologyCategory.FRAMEWORK, color: '#51cf66', icon: 'bi-diagram-2' }],
-      ['Dapper', { name: 'Dapper', category: TechnologyCategory.FRAMEWORK, color: '#51cf66', icon: 'bi-diagram-2' }],
-      ['TypeORM', { name: 'TypeORM', category: TechnologyCategory.FRAMEWORK, color: '#51cf66', icon: 'bi-diagram-2' }],
-      ['Jest', { name: 'Jest', category: TechnologyCategory.FRAMEWORK, color: '#51cf66', icon: 'bi-check2-square' }],
-      ['xUnit', { name: 'xUnit', category: TechnologyCategory.FRAMEWORK, color: '#51cf66', icon: 'bi-check2-square' }],
-
-      // DevOps & Tools
-      ['RabbitMQ', { name: 'RabbitMQ', category: TechnologyCategory.DEVOPS, color: '#a78bfa', icon: 'bi-box' }],
-      ['Azure DevOps', { name: 'Azure DevOps', category: TechnologyCategory.DEVOPS, color: '#a78bfa', icon: 'bi-infinity' }],
-      ['CI/CD', { name: 'CI/CD', category: TechnologyCategory.DEVOPS, color: '#a78bfa', icon: 'bi-arrow-repeat' }],
-
-      // Methodologies
-      ['Agile', { name: 'Agile', category: TechnologyCategory.METHODOLOGY, color: '#ffd43b', icon: 'bi-arrow-repeat' }],
-      ['Scrum', { name: 'Scrum', category: TechnologyCategory.METHODOLOGY, color: '#ffd43b', icon: 'bi-people' }]
-    ]);
-
     return techNames
       .map(name => TECHNOLOGY_MAP.get(name))
       .filter((tech): tech is Technology => tech !== undefined)

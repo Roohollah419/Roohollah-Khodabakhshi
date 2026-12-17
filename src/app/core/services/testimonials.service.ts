@@ -7,8 +7,6 @@ import { Testimonial, TestimonialsContent } from '../models/testimonials.models'
 })
 export class TestimonialsService {
 
-  constructor() { }
-
   /**
    * Fetches Testimonials content data (heading and subheading)
    * @returns TestimonialsContent object

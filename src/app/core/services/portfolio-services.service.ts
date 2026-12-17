@@ -7,8 +7,6 @@ import { Service, ServiceCategory, ServiceLevel, ServicesContent } from '../mode
 })
 export class PortfolioServicesService {
 
-  constructor() { }
-
   /**
    * Fetches Services content data (heading and subheading)
    * @returns ServicesContent object

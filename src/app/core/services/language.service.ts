@@ -6,8 +6,6 @@ import { Language, LanguageContent, ProficiencyLevel } from '../models/language.
 })
 export class LanguageService {
 
-  constructor() { }
-
   /**
    * Fetches Language content data (heading and subheading)
    * @returns LanguageContent object

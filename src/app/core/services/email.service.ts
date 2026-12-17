@@ -18,7 +18,7 @@ export class EmailService {
 
   async sendEmail(emailRequest: EmailRequest): Promise<EmailResponse> {
     try {
-      const response = await emailjs.send(
+      await emailjs.send(
         this.serviceId,
         this.templateId,
         {
@@ -32,11 +32,11 @@ export class EmailService {
         success: true,
         message: 'Email sent successfully!'
       };
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error('EmailJS Error:', error);
       return {
         success: false,
-        message: error.text || 'Failed to send email. Please try again.'
+        message: (error as { text?: string })?.text || 'Failed to send email. Please try again.'
       };
     }
   }

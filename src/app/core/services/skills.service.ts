@@ -6,8 +6,6 @@ import { Skill, SkillCategory, SkillGroup, SkillsContent } from '../models/skill
 })
 export class SkillsService {
 
-  constructor() { }
-
   /**
    * Fetches Skills content data (heading and subheading)
    * @returns SkillsContent object

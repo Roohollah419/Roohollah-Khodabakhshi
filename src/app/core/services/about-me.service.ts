@@ -6,8 +6,6 @@ import { AboutMeContent, StatisticSlide } from '../models/about-me.models';
 })
 export class AboutMeService {
 
-  constructor() { }
-
   /**
    * Fetches About Me content data
    * @returns AboutMeContent object with heading, introduction, image details

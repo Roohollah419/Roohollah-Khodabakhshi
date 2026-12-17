@@ -6,8 +6,6 @@ import { Education, EducationContent } from '../models/education.models';
 })
 export class EducationService {
 
-  constructor() { }
-
   /**
    * Fetches Education content data (heading and subheading)
    * @returns EducationContent object

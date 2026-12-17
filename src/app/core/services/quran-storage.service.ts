@@ -10,8 +10,6 @@ interface RecitationData {
 export class QuranStorageService {
   private readonly STORAGE_KEY = 'quranRecitation';
 
-  constructor() {}
-
   /**
    * Get all recitation counts from localStorage
    * @returns Object with surah index as key and recitation count as value

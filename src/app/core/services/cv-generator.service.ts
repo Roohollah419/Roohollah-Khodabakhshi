@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { jsPDF } from 'jspdf';
 import { AboutMeService } from './about-me.service';
 import { EducationService } from './education.service';
@@ -6,262 +6,297 @@ import { WorksService } from './works.service';
 import { SkillsService } from './skills.service';
 import { LanguageService } from './language.service';
 
+type RgbColor = [number, number, number];
+
+// Theme colors (purple accent matching website)
+const ACCENT_COLOR: RgbColor = [167, 139, 250]; // #a78bfa
+const DARK_TEXT: RgbColor = [30, 30, 30];
+const GRAY_TEXT: RgbColor = [100, 100, 100];
+const LIGHT_GRAY: RgbColor = [200, 200, 200];
+
+// Page layout (jsPDF default unit: mm)
+const MARGIN = 20;
+const PAGE_TOP = 25;
+const PAGE_BOTTOM_MARGIN = 20;
+
+// Header content
+const FULL_NAME = 'Roohollah Khodabakhshi';
+const JOB_TITLE = 'Senior Software Engineer';
+const CONTACT_LINE = 'Iran  |  Remote (CET)  |  linkedin.com/in/roohollah-khodabakhshi  |  github.com/roohollah419';
+
 @Injectable({
   providedIn: 'root'
 })
 export class CvGeneratorService {
-  // Theme colors (purple accent matching website)
-  private readonly ACCENT_COLOR: [number, number, number] = [167, 139, 250]; // #a78bfa
-  private readonly DARK_TEXT: [number, number, number] = [30, 30, 30];
-  private readonly GRAY_TEXT: [number, number, number] = [100, 100, 100];
-  private readonly LIGHT_GRAY: [number, number, number] = [200, 200, 200];
-
-  constructor(
-    private aboutMeService: AboutMeService,
-    private educationService: EducationService,
-    private worksService: WorksService,
-    private skillsService: SkillsService,
-    private languageService: LanguageService
-  ) { }
+  private readonly aboutMeService = inject(AboutMeService);
+  private readonly educationService = inject(EducationService);
+  private readonly worksService = inject(WorksService);
+  private readonly skillsService = inject(SkillsService);
+  private readonly languageService = inject(LanguageService);
 
   /**
    * Generates and downloads a PDF CV with all data from services
    */
-  async generateAndDownloadCV(): Promise<void> {
+  generateAndDownloadCV(): void {
+    this.buildCv().save(this.buildFilename(new Date()));
+  }
+
+  /**
+   * Builds the CV document from the portfolio data without saving it
+   */
+  buildCv(): jsPDF {
     const doc = new jsPDF();
-    const pageWidth = doc.internal.pageSize.getWidth();
-    const margin = 20;
-    const contentWidth = pageWidth - (margin * 2);
-    let yPosition = 25;
 
-    // Fetch all data from services
-    const aboutMe = this.aboutMeService.fetchAboutMeContent();
-    const education = this.educationService.fetchEducation();
-    const works = this.worksService.fetchWorkExperiences();
-    const skillGroups = this.skillsService.fetchSkillGroups();
-    const languages = this.languageService.fetchLanguages();
+    let y = this.drawHeader(doc, PAGE_TOP);
+    y = this.drawProfile(doc, y);
+    y = this.drawWorkExperience(doc, y);
+    y = this.drawEducation(doc, y);
+    y = this.drawSkills(doc, y);
+    this.drawLanguages(doc, y);
+    this.addFooter(doc);
 
-    // ========== HEADER ==========
+    return doc;
+  }
+
+  private buildFilename(date: Date): string {
+    const month = String(date.getMonth() + 1).padStart(2, '0');
+    const day = String(date.getDate()).padStart(2, '0');
+    return `Roohollah-Khodabakhshi.${date.getFullYear()}-${month}-${day}.pdf`;
+  }
+
+  // ========== SECTIONS ==========
+  // Each section draws at the given Y position and returns the Y position for the next one.
+
+  private drawHeader(doc: jsPDF, y: number): number {
+    const pageWidth = this.pageWidth(doc);
+
     // Name with accent color
     doc.setFontSize(28);
     doc.setFont('helvetica', 'bold');
-    doc.setTextColor(...this.ACCENT_COLOR);
-    doc.text('Roohollah Khodabakhshi', pageWidth / 2, yPosition, { align: 'center' });
-    yPosition += 10;
+    doc.setTextColor(...ACCENT_COLOR);
+    doc.text(FULL_NAME, pageWidth / 2, y, { align: 'center' });
+    y += 10;
 
     // Title
     doc.setFontSize(14);
     doc.setFont('helvetica', 'normal');
-    doc.setTextColor(...this.DARK_TEXT);
-    doc.text('Senior Software Engineer', pageWidth / 2, yPosition, { align: 'center' });
-    yPosition += 8;
+    doc.setTextColor(...DARK_TEXT);
+    doc.text(JOB_TITLE, pageWidth / 2, y, { align: 'center' });
+    y += 8;
 
     // Contact line
     doc.setFontSize(9);
-    doc.setTextColor(...this.GRAY_TEXT);
-    doc.text('Iran  |  Remote (CET)  |  linkedin.com/in/roohollah-khodabakhshi  |  github.com/roohollah419', pageWidth / 2, yPosition, { align: 'center' });
-    yPosition += 12;
+    doc.setTextColor(...GRAY_TEXT);
+    doc.text(CONTACT_LINE, pageWidth / 2, y, { align: 'center' });
+    y += 12;
 
     // Header divider
-    this.drawDivider(doc, margin, yPosition, contentWidth, 'thick');
-    yPosition += 12;
+    this.drawDivider(doc, MARGIN, y, this.contentWidth(doc), 'thick');
+    return y + 12;
+  }
 
-    // ========== PROFILE ==========
-    yPosition = this.drawSectionTitle(doc, 'PROFILE', pageWidth, yPosition);
+  private drawProfile(doc: jsPDF, y: number): number {
+    const aboutMe = this.aboutMeService.fetchAboutMeContent();
+
+    y = this.drawSectionTitle(doc, 'PROFILE', y);
 
     doc.setFontSize(10);
     doc.setFont('helvetica', 'normal');
-    doc.setTextColor(...this.DARK_TEXT);
-    const introLines = doc.splitTextToSize(aboutMe.introduction, contentWidth);
-    doc.text(introLines, margin, yPosition);
-    yPosition += introLines.length * 5 + 8;
+    doc.setTextColor(...DARK_TEXT);
+    const introLines = doc.splitTextToSize(aboutMe.introduction, this.contentWidth(doc));
+    doc.text(introLines, MARGIN, y);
+    return y + introLines.length * 5 + 8;
+  }
 
-    // ========== WORK EXPERIENCE ==========
-    this.checkPageBreak(doc, yPosition, 40);
-    yPosition = this.getCurrentY(doc, yPosition, 40);
+  private drawWorkExperience(doc: jsPDF, y: number): number {
+    const works = this.worksService.fetchWorkExperiences();
+    const pageWidth = this.pageWidth(doc);
+    const contentWidth = this.contentWidth(doc);
 
-    yPosition = this.drawSectionTitle(doc, 'WORK EXPERIENCE', pageWidth, yPosition);
+    y = this.ensureSpace(doc, y, 40);
+    y = this.drawSectionTitle(doc, 'WORK EXPERIENCE', y);
 
     works.forEach((work, index) => {
-      this.checkPageBreak(doc, yPosition, 35);
-      yPosition = this.getCurrentY(doc, yPosition, 35);
+      y = this.ensureSpace(doc, y, 35);
 
       // Role and dates on same line
       doc.setFontSize(11);
       doc.setFont('helvetica', 'bold');
-      doc.setTextColor(...this.DARK_TEXT);
-      doc.text(work.role, margin, yPosition);
+      doc.setTextColor(...DARK_TEXT);
+      doc.text(work.role, MARGIN, y);
 
       doc.setFontSize(9);
       doc.setFont('helvetica', 'normal');
-      doc.setTextColor(...this.GRAY_TEXT);
-      doc.text(`${work.startDate} - ${work.endDate}`, pageWidth - margin, yPosition, { align: 'right' });
-      yPosition += 5;
+      doc.setTextColor(...GRAY_TEXT);
+      doc.text(`${work.startDate} - ${work.endDate}`, pageWidth - MARGIN, y, { align: 'right' });
+      y += 5;
 
       // Company and location
       doc.setFontSize(10);
-      doc.setTextColor(...this.ACCENT_COLOR);
-      doc.text(`${work.company}`, margin, yPosition);
-      doc.setTextColor(...this.GRAY_TEXT);
-      doc.text(` | ${work.location}`, margin + doc.getTextWidth(work.company), yPosition);
-      yPosition += 6;
+      doc.setTextColor(...ACCENT_COLOR);
+      doc.text(work.company, MARGIN, y);
+      doc.setTextColor(...GRAY_TEXT);
+      doc.text(` | ${work.location}`, MARGIN + doc.getTextWidth(work.company), y);
+      y += 6;
 
       // Achievements
       doc.setFontSize(9);
-      doc.setTextColor(...this.DARK_TEXT);
+      doc.setTextColor(...DARK_TEXT);
       work.achievements.forEach(achievement => {
-        this.checkPageBreak(doc, yPosition, 8);
-        yPosition = this.getCurrentY(doc, yPosition, 8);
+        y = this.ensureSpace(doc, y, 8);
 
-        const bulletText = `•  ${achievement}`;
-        const achievementLines = doc.splitTextToSize(bulletText, contentWidth - 5);
-        doc.text(achievementLines, margin + 3, yPosition);
-        yPosition += achievementLines.length * 4.5;
+        const achievementLines = doc.splitTextToSize(`•  ${achievement}`, contentWidth - 5);
+        doc.text(achievementLines, MARGIN + 3, y);
+        y += achievementLines.length * 4.5;
       });
 
       // Add small spacing between jobs
       if (index < works.length - 1) {
-        yPosition += 4;
-        this.drawDivider(doc, margin + 20, yPosition, contentWidth - 40, 'light');
-        yPosition += 6;
+        y += 4;
+        this.drawDivider(doc, MARGIN + 20, y, contentWidth - 40, 'light');
+        y += 6;
       }
     });
 
-    yPosition += 6;
+    return y + 6;
+  }
 
-    // ========== EDUCATION ==========
-    this.checkPageBreak(doc, yPosition, 35);
-    yPosition = this.getCurrentY(doc, yPosition, 35);
+  private drawEducation(doc: jsPDF, y: number): number {
+    const education = this.educationService.fetchEducation();
+    const pageWidth = this.pageWidth(doc);
 
-    yPosition = this.drawSectionTitle(doc, 'EDUCATION', pageWidth, yPosition);
+    y = this.ensureSpace(doc, y, 35);
+    y = this.drawSectionTitle(doc, 'EDUCATION', y);
 
-    education.forEach((edu, index) => {
-      this.checkPageBreak(doc, yPosition, 20);
-      yPosition = this.getCurrentY(doc, yPosition, 20);
+    education.forEach(edu => {
+      y = this.ensureSpace(doc, y, 20);
 
       // Degree and dates
       doc.setFontSize(11);
       doc.setFont('helvetica', 'bold');
-      doc.setTextColor(...this.DARK_TEXT);
-      doc.text(edu.degree, margin, yPosition);
+      doc.setTextColor(...DARK_TEXT);
+      doc.text(edu.degree, MARGIN, y);
 
       doc.setFontSize(9);
       doc.setFont('helvetica', 'normal');
-      doc.setTextColor(...this.GRAY_TEXT);
-      doc.text(`${edu.startDate} - ${edu.endDate}`, pageWidth - margin, yPosition, { align: 'right' });
-      yPosition += 5;
+      doc.setTextColor(...GRAY_TEXT);
+      doc.text(`${edu.startDate} - ${edu.endDate}`, pageWidth - MARGIN, y, { align: 'right' });
+      y += 5;
 
       // Field
       doc.setFontSize(10);
-      doc.setTextColor(...this.DARK_TEXT);
-      doc.text(edu.field, margin, yPosition);
-      yPosition += 5;
+      doc.setTextColor(...DARK_TEXT);
+      doc.text(edu.field, MARGIN, y);
+      y += 5;
 
       // Institution
       doc.setFontSize(9);
-      doc.setTextColor(...this.ACCENT_COLOR);
-      doc.text(edu.institution, margin, yPosition);
-      doc.setTextColor(...this.GRAY_TEXT);
-      doc.text(` | ${edu.location}`, margin + doc.getTextWidth(edu.institution), yPosition);
-      yPosition += 8;
+      doc.setTextColor(...ACCENT_COLOR);
+      doc.text(edu.institution, MARGIN, y);
+      doc.setTextColor(...GRAY_TEXT);
+      doc.text(` | ${edu.location}`, MARGIN + doc.getTextWidth(edu.institution), y);
+      y += 8;
     });
 
-    yPosition += 4;
+    return y + 4;
+  }
 
-    // ========== SKILLS ==========
-    this.checkPageBreak(doc, yPosition, 40);
-    yPosition = this.getCurrentY(doc, yPosition, 40);
+  private drawSkills(doc: jsPDF, y: number): number {
+    const skillGroups = this.skillsService.fetchSkillGroups();
+    const contentWidth = this.contentWidth(doc);
 
-    yPosition = this.drawSectionTitle(doc, 'SKILLS', pageWidth, yPosition);
+    y = this.ensureSpace(doc, y, 40);
+    y = this.drawSectionTitle(doc, 'SKILLS', y);
 
     skillGroups.forEach(group => {
-      this.checkPageBreak(doc, yPosition, 12);
-      yPosition = this.getCurrentY(doc, yPosition, 12);
+      y = this.ensureSpace(doc, y, 12);
 
       // Category name with accent
       doc.setFontSize(10);
       doc.setFont('helvetica', 'bold');
-      doc.setTextColor(...this.ACCENT_COLOR);
-      doc.text(`${group.category}:`, margin, yPosition);
+      doc.setTextColor(...ACCENT_COLOR);
+      doc.text(`${group.category}:`, MARGIN, y);
 
       // Skills list
       doc.setFont('helvetica', 'normal');
-      doc.setTextColor(...this.DARK_TEXT);
+      doc.setTextColor(...DARK_TEXT);
       const skillNames = group.skills.map(s => s.name).join('  •  ');
       const categoryWidth = doc.getTextWidth(`${group.category}: `);
       const skillLines = doc.splitTextToSize(skillNames, contentWidth - categoryWidth - 5);
-      doc.text(skillLines, margin + categoryWidth + 2, yPosition);
-      yPosition += skillLines.length * 5 + 3;
+      doc.text(skillLines, MARGIN + categoryWidth + 2, y);
+      y += skillLines.length * 5 + 3;
     });
 
-    yPosition += 4;
+    return y + 4;
+  }
 
-    // ========== LANGUAGES ==========
-    this.checkPageBreak(doc, yPosition, 30);
-    yPosition = this.getCurrentY(doc, yPosition, 30);
+  private drawLanguages(doc: jsPDF, y: number): number {
+    const languages = this.languageService.fetchLanguages();
 
-    yPosition = this.drawSectionTitle(doc, 'LANGUAGES', pageWidth, yPosition);
+    y = this.ensureSpace(doc, y, 30);
+    y = this.drawSectionTitle(doc, 'LANGUAGES', y);
 
     // Languages in a more compact format
     const langStrings = languages.map(lang => `${lang.name} (${lang.level})`);
     doc.setFontSize(10);
-    doc.setTextColor(...this.DARK_TEXT);
-    doc.text(langStrings.join('  •  '), margin, yPosition);
-    yPosition += 10;
+    doc.setTextColor(...DARK_TEXT);
+    doc.text(langStrings.join('  •  '), MARGIN, y);
+    y += 10;
 
     // Language details
     doc.setFontSize(9);
     languages.forEach(lang => {
-      this.checkPageBreak(doc, yPosition, 8);
-      yPosition = this.getCurrentY(doc, yPosition, 8);
+      y = this.ensureSpace(doc, y, 8);
 
       doc.setFont('helvetica', 'bold');
-      doc.setTextColor(...this.ACCENT_COLOR);
-      doc.text(`${lang.name}:`, margin, yPosition);
+      doc.setTextColor(...ACCENT_COLOR);
+      doc.text(`${lang.name}:`, MARGIN, y);
 
       doc.setFont('helvetica', 'normal');
-      doc.setTextColor(...this.GRAY_TEXT);
+      doc.setTextColor(...GRAY_TEXT);
       const skills = `Reading ${lang.skills.reading}/5  •  Writing ${lang.skills.writing}/5  •  Speaking ${lang.skills.speaking}/5  •  Listening ${lang.skills.listening}/5`;
-      doc.text(skills, margin + doc.getTextWidth(`${lang.name}: `), yPosition);
-      yPosition += 6;
+      doc.text(skills, MARGIN + doc.getTextWidth(`${lang.name}: `), y);
+      y += 6;
     });
 
-    // ========== FOOTER ==========
-    this.addFooter(doc);
+    return y;
+  }
 
-    // Generate filename with today's date
-    const today = new Date();
-    const dateStr = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
-    const filename = `Roohollah-Khodabakhshi.${dateStr}.pdf`;
+  // ========== DRAWING HELPERS ==========
 
-    // Download the PDF
-    doc.save(filename);
+  private pageWidth(doc: jsPDF): number {
+    return doc.internal.pageSize.getWidth();
+  }
+
+  private contentWidth(doc: jsPDF): number {
+    return this.pageWidth(doc) - MARGIN * 2;
   }
 
   /**
    * Draw a centered section title with decorative lines
+   * @returns Y position below the title
    */
-  private drawSectionTitle(doc: jsPDF, title: string, pageWidth: number, yPosition: number): number {
-    const margin = 20;
+  private drawSectionTitle(doc: jsPDF, title: string, y: number): number {
+    // Measured with the font that is active on entry, as the lines were always laid out
     const titleWidth = doc.getTextWidth(title);
     const lineLength = 25;
-    const centerX = pageWidth / 2;
+    const centerX = this.pageWidth(doc) / 2;
 
     // Draw left line
-    doc.setDrawColor(...this.LIGHT_GRAY);
+    doc.setDrawColor(...LIGHT_GRAY);
     doc.setLineWidth(0.5);
-    doc.line(centerX - titleWidth / 2 - lineLength - 8, yPosition - 3, centerX - titleWidth / 2 - 8, yPosition - 3);
+    doc.line(centerX - titleWidth / 2 - lineLength - 8, y - 3, centerX - titleWidth / 2 - 8, y - 3);
 
     // Draw title
     doc.setFontSize(12);
     doc.setFont('helvetica', 'bold');
-    doc.setTextColor(...this.ACCENT_COLOR);
-    doc.text(title, centerX, yPosition, { align: 'center' });
+    doc.setTextColor(...ACCENT_COLOR);
+    doc.text(title, centerX, y, { align: 'center' });
 
     // Draw right line
-    doc.line(centerX + titleWidth / 2 + 8, yPosition - 3, centerX + titleWidth / 2 + lineLength + 8, yPosition - 3);
+    doc.line(centerX + titleWidth / 2 + 8, y - 3, centerX + titleWidth / 2 + lineLength + 8, y - 3);
 
-    return yPosition + 8;
+    return y + 8;
   }
 
   /**
@@ -269,10 +304,10 @@ export class CvGeneratorService {
    */
   private drawDivider(doc: jsPDF, x: number, y: number, width: number, style: 'thick' | 'light' = 'light'): void {
     if (style === 'thick') {
-      doc.setDrawColor(...this.ACCENT_COLOR);
+      doc.setDrawColor(...ACCENT_COLOR);
       doc.setLineWidth(1);
     } else {
-      doc.setDrawColor(...this.LIGHT_GRAY);
+      doc.setDrawColor(...LIGHT_GRAY);
       doc.setLineWidth(0.3);
     }
     doc.line(x, y, x + width, y);
@@ -284,34 +319,26 @@ export class CvGeneratorService {
   private addFooter(doc: jsPDF): void {
     const pageCount = doc.getNumberOfPages();
     const pageHeight = doc.internal.pageSize.getHeight();
-    const pageWidth = doc.internal.pageSize.getWidth();
+    const pageWidth = this.pageWidth(doc);
 
     for (let i = 1; i <= pageCount; i++) {
       doc.setPage(i);
       doc.setFontSize(8);
-      doc.setTextColor(...this.GRAY_TEXT);
+      doc.setTextColor(...GRAY_TEXT);
       doc.text(`Page ${i} of ${pageCount}`, pageWidth / 2, pageHeight - 10, { align: 'center' });
     }
   }
 
   /**
-   * Check if we need a page break
+   * Starts a new page when fewer than `spaceNeeded` units remain on the current one
+   * @returns Y position to continue drawing at
    */
-  private checkPageBreak(doc: jsPDF, yPosition: number, spaceNeeded: number): void {
+  private ensureSpace(doc: jsPDF, y: number, spaceNeeded: number): number {
     const pageHeight = doc.internal.pageSize.getHeight();
-    if (yPosition + spaceNeeded > pageHeight - 20) {
+    if (y + spaceNeeded > pageHeight - PAGE_BOTTOM_MARGIN) {
       doc.addPage();
+      return PAGE_TOP;
     }
-  }
-
-  /**
-   * Get current Y position (25 if new page, current position otherwise)
-   */
-  private getCurrentY(doc: jsPDF, currentY: number, spaceNeeded: number): number {
-    const pageHeight = doc.internal.pageSize.getHeight();
-    if (currentY + spaceNeeded > pageHeight - 20) {
-      return 25;
-    }
-    return currentY;
+    return y;
   }
 }

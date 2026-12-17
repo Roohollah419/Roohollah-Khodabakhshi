@@ -67,3 +67,14 @@ video {
 .footer .btn {
   margin: 5px;
 }
+
+.main-container {
+  height: 100%;
+}
+
+.nav-link.active {
+  color: white;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 0.4em;
+}

@@ -15,7 +15,7 @@
     <owl-carousel-o
       [options]="carouselOptions"
       class="testimonials-carousel"
-      aria-label="Client testimonials carousel">
+      aria-label="LinkedIn recommendations carousel">
 
       <!-- Testimonial Card Template -->
       <ng-template
@@ -58,9 +58,13 @@
                 <div class="author-info">
                   <div class="author-name">{{ testimonial.name }}</div>
                   <div class="author-role">{{ testimonial.role }}</div>
-                  <div class="author-company">
+                  <div *ngIf="testimonial.company" class="author-company">
                     <i class="bi bi-building" aria-hidden="true"></i>
                     {{ testimonial.company }}
+                  </div>
+                  <div *ngIf="testimonial.relationship" class="author-company">
+                    <i class="bi bi-people" aria-hidden="true"></i>
+                    {{ testimonial.relationship }}<ng-container *ngIf="testimonial.date">, {{ testimonial.date }}</ng-container>
                   </div>
 
                   <!-- Social Media Links -->
@@ -112,7 +116,7 @@
   </div>
 
   <!-- Navigation Hint -->
-  <div class="carousel-navigation-hint" role="status" aria-live="polite">
+  <div *ngIf="testimonials.length > 1" class="carousel-navigation-hint" role="status" aria-live="polite">
     <p class="hint-text">
       <i class="bi bi-arrow-left-right"></i>
       Swipe or use navigation to read all testimonials

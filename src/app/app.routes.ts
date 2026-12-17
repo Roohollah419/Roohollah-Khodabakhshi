@@ -55,13 +55,13 @@ export const routes: Routes = [
       },
       {
         path: 'testimonials',
-        title: 'Client Testimonials | Roohollah Khodabakhshi - Trusted Developer',
+        title: 'Recommendations | Roohollah Khodabakhshi - Senior Software Engineer',
         loadComponent: async () =>
           await import('./features/testimonials/testimonials.component'),
         data: {
           seo: {
-            description: 'Read client testimonials and reviews - Trusted .NET Developer and Full Stack Developer from Iran with proven track record.',
-            keywords: 'Developer Reviews, Client Testimonials, Trusted Developer Iran'
+            description: 'LinkedIn recommendations from colleagues who worked with Roohollah Khodabakhshi, Senior Software Engineer and .NET & Full Stack Developer.',
+            keywords: 'LinkedIn Recommendations, Colleague Recommendations, Senior Software Engineer, .NET Developer'
           }
         }
       },

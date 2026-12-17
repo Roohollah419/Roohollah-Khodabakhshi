@@ -2,7 +2,9 @@ export interface Testimonial {
   id: string;
   name: string;
   role: string;
-  company: string;
+  company?: string;
+  relationship?: string;
+  date?: string;
   testimonialText: string;
   initials: string;
   featured?: boolean;

@@ -13,8 +13,8 @@ export class TestimonialsService {
    */
   fetchTestimonialsContent(): TestimonialsContent {
     return {
-      heading: 'COLLEAGUES TESTIMONIALS',
-      subheading: 'What colleagues and clients say about working with me'
+      heading: 'LINKEDIN RECOMMENDATIONS',
+      subheading: 'What colleagues say about working with me'
     };
   }
 
@@ -25,86 +25,16 @@ export class TestimonialsService {
   fetchTestimonials(): Testimonial[] {
     return [
       {
-        id: 'testimonial-1',
-        name: 'Michael Schmidt',
-        role: 'Technical Lead',
-        company: 'Specific Group',
-        testimonialText: 'Outstanding full-stack developer who consistently delivered high-quality features. Their expertise in both C# and Angular significantly improved our development velocity and code quality.',
-        initials: 'MS',
-        featured: true,
-        ariaLabel: 'Testimonial from Michael Schmidt, Technical Lead at Specific Group',
+        id: 'masoud-imani',
+        name: 'Masoud Imani',
+        role: 'Digital Product Designer',
+        relationship: 'Worked with Roohollah on the same team',
+        date: 'February 2022',
+        testimonialText: 'I worked with Roohollah for a year. It is a lot of fun working with him. Because he is both very funny and hard working. I learned a lot while working with him, and most of all, his hard work was very important to me. Roohollah works very well and is always learning and improving himself. He welcomes the problems that come to him and thinks of different solutions to solve that problem.',
+        initials: 'MI',
+        ariaLabel: 'LinkedIn recommendation from Masoud Imani, Digital Product Designer',
         socialLinks: {
-          linkedin: 'https://linkedin.com/in/michael-schmidt',
-          twitter: 'https://twitter.com/mschmidt_dev',
-          github: 'https://github.com/mschmidt'
-        }
-      },
-      {
-        id: 'testimonial-2',
-        name: 'Sarah Johnson',
-        role: 'Project Manager',
-        company: 'Raimun',
-        testimonialText: 'Exceptional leadership skills as our lead backend developer. Successfully mentored junior developers and coordinated complex microservice projects with professionalism and technical excellence.',
-        initials: 'SJ',
-        featured: true,
-        ariaLabel: 'Testimonial from Sarah Johnson, Project Manager at Raimun',
-        socialLinks: {
-          linkedin: 'https://linkedin.com/in/sarah-johnson-pm',
-          twitter: 'https://twitter.com/sjohnson_pm'
-        }
-      },
-      {
-        id: 'testimonial-3',
-        name: 'Ahmad Rezaei',
-        role: 'CTO',
-        company: 'Saynaafzar',
-        testimonialText: 'Reliable and skilled developer who delivered critical healthcare applications on time. Their API integration work was crucial for our HIS system success.',
-        initials: 'AR',
-        ariaLabel: 'Testimonial from Ahmad Rezaei, CTO at Saynaafzar',
-        socialLinks: {
-          linkedin: 'https://linkedin.com/in/ahmad-rezaei',
-          github: 'https://github.com/arezaei'
-        }
-      },
-      {
-        id: 'testimonial-4',
-        name: 'Elena Popov',
-        role: 'Software Architect',
-        company: 'Rayanteb',
-        testimonialText: 'Strong technical foundation in .NET development. Consistently produced maintainable, well-structured code and contributed significantly to our enterprise applications.',
-        initials: 'EP',
-        ariaLabel: 'Testimonial from Elena Popov, Software Architect at Rayanteb',
-        socialLinks: {
-          linkedin: 'https://linkedin.com/in/elena-popov',
-          twitter: 'https://twitter.com/epopov_dev',
-          github: 'https://github.com/epopov'
-        }
-      },
-      {
-        id: 'testimonial-5',
-        name: 'David Chen',
-        role: 'UI/UX Director',
-        company: 'Taral',
-        testimonialText: 'Creative frontend developer with excellent attention to detail. Delivered pixel-perfect, responsive interfaces that exceeded our design expectations.',
-        initials: 'DC',
-        ariaLabel: 'Testimonial from David Chen, UI/UX Director at Taral',
-        socialLinks: {
-          linkedin: 'https://linkedin.com/in/david-chen-ux',
-          twitter: 'https://twitter.com/dchen_design',
-          github: 'https://github.com/dchen'
-        }
-      },
-      {
-        id: 'testimonial-6',
-        name: 'Maryam Hosseini',
-        role: 'Agile Coach',
-        company: 'Rasen Novin',
-        testimonialText: 'Excellent team player who embraced Agile methodologies. Their GPS tracking application work demonstrated strong problem-solving abilities and collaboration skills.',
-        initials: 'MH',
-        ariaLabel: 'Testimonial from Maryam Hosseini, Agile Coach at Rasen Novin',
-        socialLinks: {
-          linkedin: 'https://linkedin.com/in/maryam-hosseini',
-          twitter: 'https://twitter.com/mhosseini_agile'
+          linkedin: 'https://www.linkedin.com/in/masoudimani/'
         }
       }
     ];
@@ -115,15 +45,16 @@ export class TestimonialsService {
    * @returns OwlOptions configuration object
    */
   fetchCarouselOptions(): OwlOptions {
+    const multiple = this.fetchTestimonials().length > 1;
     return {
-      loop: true,
+      loop: multiple,
       mouseDrag: true,
       touchDrag: true,
       pullDrag: false,
-      dots: true,
+      dots: multiple,
       navSpeed: 700,
       navText: ['<i class="bi bi-chevron-left"></i>', '<i class="bi bi-chevron-right"></i>'],
-      autoplay: true,
+      autoplay: multiple,
       autoplayTimeout: 6000,
       autoplayHoverPause: true,
       responsive: {
@@ -132,7 +63,7 @@ export class TestimonialsService {
           margin: 0
         }
       },
-      nav: true
+      nav: multiple
     };
   }
 }

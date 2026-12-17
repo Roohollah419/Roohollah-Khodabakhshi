@@ -211,6 +211,11 @@ export class TelegramService {
   showBackButton(callback: () => void): void {
     if (!this.webApp?.BackButton) return;
 
+    // Replace any previously registered callback instead of stacking them
+    if (this.backButtonCallback) {
+      this.webApp.BackButton.offClick(this.backButtonCallback);
+    }
+
     this.backButtonCallback = callback;
     this.webApp.BackButton.onClick(callback);
     this.webApp.BackButton.show();
